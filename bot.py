@@ -832,6 +832,8 @@ def normalize_category(cat):
         return 'MAS'
     if c in ('заправка', 'топливо', 'бензин'):
         return 'бензин'
+    if c in ('алименты', 'элементы', 'елементы'):
+        return 'алименты'
     return c
 
 def adjust_accounts_debt(tx_type, amount, category, is_rollback=False, raw=""):
@@ -1111,7 +1113,8 @@ def check_and_add_monthly_recurring_expenses(chat_id):
             (interest_cad_cad, 'проценты', '[Auto-Recurring] Проценты по кредиткам (24% годовых)'),
             (68.0, 'MAS', '[Auto-Recurring] MAS (помощь другим - 50 USD)'),
             (50.0, 'инвестиции', '[Auto-Recurring] Инвестиции (Мост)'),
-            (130.0, 'связь', '[Auto-Recurring] Связь')
+            (130.0, 'связь', '[Auto-Recurring] Связь'),
+            (490.0, 'алименты', '[Auto-Recurring] Алименты (300 EUR)')
         ]
         
         date_str = f"{month_prefix}-01"
