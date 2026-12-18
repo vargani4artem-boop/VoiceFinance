@@ -841,14 +841,19 @@ def adjust_accounts_debt(tx_type, amount, category, is_rollback=False, raw=""):
         is_uah = any(w in cat_lower for w in ('укр', 'uah', 'гривн', 'моно'))
         
         if is_uah:
-            if any(w in raw_lower for w in ('грн', 'uah', 'гривен', 'гривн')) or float(amount) >= 1000:
-                multiplier = 1.0
+            uah_match = re.search(r'(\d[\d\s]*(?:[.,]\d{1,2})?)\s*(?:грн|uah|гривен|гривны|гривн|₴)', raw_lower)
+            if uah_match:
+                uah_val = float(uah_match.group(1).replace(' ', '').replace(',', '.'))
+                if abs(float(amount) - uah_val) < 1.0 or abs(float(amount) * 30.0 - uah_val) <= max(5.0, uah_val * 0.05):
+                    amt_local = uah_val
+                else:
+                    amt_local = float(amount) * 30.0
+            elif float(amount) >= 5000:
+                amt_local = float(amount)
             else:
-                multiplier = 30.0
+                amt_local = float(amount) * 30.0
         else:
-            multiplier = 1.0
-            
-        amt_local = float(amount) * multiplier
+            amt_local = float(amount)
         
         is_debt_reduction = (tx_type == 'income') or any(w in cat_lower for w in ('погашение', 'погашение укр', 'погашение долга'))
         if is_rollback:
